@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Saraiki Dictionary</title>
+  <link href="style.css" rel="stylesheet">
+</head>
+<body>
+  <header class="page-header">
+    <h1>Saraiki Dictionary</h1>
+    <button type="button" id="edit-toggle" aria-pressed="false" disabled>Edit mode</button>
+  </header>
+
+  <!-- Editing tools, shown only while edit mode is on -->
+  <section id="edit-bar" class="edit-bar" aria-label="Editing tools" hidden>
+    <div class="edit-bar-buttons">
+      <button type="button" id="undo" disabled>Undo</button>
+      <button type="button" id="redo" disabled>Redo</button>
+      <button type="button" id="download" class="primary" disabled>Download JSON</button>
+      <button type="button" id="discard" class="danger" disabled>Discard all</button>
+    </div>
+    <p id="edit-status" class="edit-status" aria-live="polite"></p>
+  </section>
+
+  <input id="search" type="search" placeholder="Search Saraiki, roman or English" aria-label="Search">
+  <details id="search-options" class="search-options">
+    <summary>Search options <span id="options-summary"></span></summary>
+    <div class="option-row" role="group" aria-label="Search in">
+      <span class="option-label" aria-hidden="true">Search in</span>
+      <span class="option-choices">
+        <label><input type="checkbox" id="opt-headword" checked> Headword</label>
+        <label><input type="checkbox" id="opt-definition" checked> Definition</label>
+      </span>
+    </div>
+    <div class="option-row" role="radiogroup" aria-label="Match">
+      <span class="option-label" aria-hidden="true">Match</span>
+      <span class="option-choices">
+        <label><input type="radio" name="match" value="contains" checked> Contains</label>
+        <label><input type="radio" name="match" value="begins"> Begins with</label>
+        <label><input type="radio" name="match" value="ends"> Ends with</label>
+        <label><input type="radio" name="match" value="exact"> Exact match</label>
+      </span>
+    </div>
+  </details>
+  <details class="abbreviations">
+    <summary>Abbreviations</summary>
+    <dl>
+      <div><dt>Adj.</dt><dd>Adjective.</dd></div>
+      <div><dt>Adv.</dt><dd>Adverb.</dd></div>
+      <div><dt>c. v.</dt><dd>Causal verb.</dd></div>
+      <div><dt>cf.</dt><dd>Compare.</dd></div>
+      <div><dt>cor.</dt><dd>Corrupt.</dd></div>
+      <div><dt>conj.</dt><dd>Conjunction.</dd></div>
+      <div><dt>dim.</dt><dd>diminutive.</dd></div>
+      <div><dt>D. G. K.</dt><dd>Derá Gházi Khán.</dd></div>
+      <div><dt>Eng.</dt><dd>English.</dd></div>
+      <div><dt>Esp.</dt><dd>Especially.</dd></div>
+      <div><dt>F.</dt><dd>Feminine.</dd></div>
+      <div><dt>gen.</dt><dd>generally.</dd></div>
+      <div><dt>Haz.</dt><dd>Hazára.</dd></div>
+      <div><dt>Interj.</dt><dd>Interjection.</dd></div>
+      <div><dt>irr.</dt><dd>Irregular.</dd></div>
+      <div><dt>Lit.</dt><dd>Literally.</dd></div>
+      <div><dt>M.</dt><dd>Masculine.</dd></div>
+      <div><dt>Mah.</dt><dd>Muhammadan.</dd></div>
+      <div><dt>Met.</dt><dd>Metaphorically.</dd></div>
+      <div><dt>N.</dt><dd>Noun.</dd></div>
+      <div><dt>Obs.</dt><dd>Obsolete.</dd></div>
+      <div><dt>Pr. P. F.</dt><dd>Present, Past, and Future tenses.</dd></div>
+      <div><dt>Prep.</dt><dd>Preposition.</dd></div>
+      <div><dt>Pron.</dt><dd>Pronoun.</dd></div>
+      <div><dt>Pl.</dt><dd>Plural.</dd></div>
+      <div><dt>P. D.</dt><dd>Punjabi Dictionary, by Bhai Máyá Singh.</dd></div>
+      <div><dt>part.</dt><dd>Participle.</dd></div>
+      <div><dt>P. P.</dt><dd>Punjáb Products, by Baden Powel.</dd></div>
+      <div><dt>S.</dt><dd>Sindhi.</dd></div>
+      <div><dt>Ss.</dt><dd>Sanskrit.</dd></div>
+      <div><dt>Syn.</dt><dd>Synonim.</dd></div>
+      <div><dt>Sh.</dt><dd>Shahpur.</dd></div>
+      <div><dt>S. R.</dt><dd>Salt Range.</dd></div>
+      <div><dt>U.</dt><dd>Urdu.</dd></div>
+      <div><dt>v. n.</dt><dd>Verb Neuter.</dd></div>
+      <div><dt>v. t.</dt><dd>Verb transitive.</dd></div>
+      <div><dt>v. p.</dt><dd>Verb passive.</dd></div>
+      <div><dt>W. P.</dt><dd>Western Punjábi.</dd></div>
+    </dl>
+  </details>
+  <div id="letter-row" role="group" aria-label="Jump to letter"></div>
+  <div id="result-count" aria-live="polite"></div>
+
+  <main id="entry-list" tabindex="-1"></main>
+
+  <nav class="pager" aria-label="Pages">
+    <button type="button" id="prev-page">Previous</button>
+    <span>Page <input id="page-number" type="number" min="1" inputmode="numeric" aria-label="Page number"> <span id="page-count"></span></span>
+    <button type="button" id="next-page">Next</button>
+  </nav>
+
+  <!-- Suggestions for the "Part of speech" boxes in edit mode (filled from the data) -->
+  <datalist id="pos-options"></datalist>
+
+  <!-- Short messages ("Deleted …" with an Undo button) appear here -->
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

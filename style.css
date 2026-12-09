@@ -1,0 +1,618 @@
+/* ==========================================================================
+   Saraiki Dictionary: styles
+
+   1. Theme        colours and fonts (light, dark, and a manual override)
+   2. Base         page, headings, focus rings
+   3. Controls     buttons and text fields
+   4. Search       search box, letter row, result count, abbreviations
+   5. Entries      headword cards and their related entries
+   6. Edit mode    edit bar, per-entry buttons, highlight on the entry you changed
+   7. Entry fields the text boxes that replace the text in edit mode
+   8. Toast        the short message with an Undo button
+   9. Pager        previous / next / page number
+   ========================================================================== */
+
+
+/* 1. Theme
+   -------------------------------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+
+  --bg: #ffffff;
+  --fg: #222222;
+  --muted: #6a6a6a;
+  --border: #dedede;
+  --accent: #1f4e8c;
+  --on-accent: #ffffff;      /* text on an accent-coloured button */
+  --surface: #f5f6f8;        /* quiet panel behind the editing tools */
+  --highlight: #e3edfa;      /* flash on the entry you just changed */
+  --danger: #b3261e;
+
+  --font-body: Charter, 'Iowan Old Style', Georgia, serif;
+  --font-ui: system-ui, sans-serif;
+  --font-arabic: 'Noto Naskh Arabic', 'Geeza Pro', serif;
+}
+
+/* Dark palette. It is written twice because CSS cannot share one block between a
+   media query and an attribute selector: once for people whose device is set to
+   dark, once for <html data-theme="dark">, which forces dark whatever the device says.
+   Keep the two blocks identical. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #1e1f22;
+    --fg: #e8e8e8;
+    --muted: #a0a0a0;
+    --border: #3a3b3f;
+    --accent: #9db8e8;
+    --on-accent: #10192b;
+    --surface: #26282c;
+    --highlight: #2a3a55;
+    --danger: #f28b82;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1e1f22;
+  --fg: #e8e8e8;
+  --muted: #a0a0a0;
+  --border: #3a3b3f;
+  --accent: #9db8e8;
+  --on-accent: #10192b;
+  --surface: #26282c;
+  --highlight: #2a3a55;
+  --danger: #f28b82;
+}
+
+
+/* 2. Base
+   -------------------------------------------------------------------------- */
+
+/* Keep content clear of the notch and home bar on phones (needs viewport-fit=cover). */
+html {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* The hidden attribute must win over any display value set below. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 16px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 17px/1.55 var(--font-body);
+}
+
+h1 {
+  margin: 0;
+  font: 600 18px/1.2 var(--font-ui);
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+:is(input, textarea, button, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Elements that only receive focus from the script (to keep your place after a change). */
+:is(#entry-list, .entry, .related-entry):focus {
+  outline: none;
+}
+
+.message {
+  color: var(--muted);
+}
+
+
+/* 3. Controls
+   -------------------------------------------------------------------------- */
+
+input,
+textarea,
+button {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px var(--font-ui);
+}
+
+button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Button variants */
+button.primary,
+button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+button.danger {
+  color: var(--danger);
+}
+
+button.small {
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+
+/* Bigger touch targets on touch screens */
+@media (pointer: coarse) {
+  button.small {
+    min-height: 44px;
+  }
+}
+
+
+/* 4. Search
+   -------------------------------------------------------------------------- */
+
+#search {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+}
+
+/* Right-to-left so the letters run in Saraiki order, alif first, from the right. */
+#letter-row {
+  direction: rtl;
+  display: flex;
+  gap: 6px;
+  padding: 12px 0 8px;
+  overflow-x: auto;
+}
+
+#letter-row button {
+  flex: none;
+  padding: 0 10px;
+  font: 22px/1 var(--font-arabic);
+}
+
+#result-count {
+  margin: 8px 0;
+  color: var(--muted);
+  font: 14px var(--font-ui);
+}
+
+
+/* Search options: a closed panel under the search box; its heading shows what is switched on. */
+.search-options {
+  margin-top: 6px;
+  font: 14px var(--font-ui);
+}
+
+.search-options summary {
+  padding: 8px 0;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+#options-summary {
+  margin-left: 6px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.option-row {
+  display: flex;
+  align-items: flex-start;
+}
+
+.option-label {
+  flex: 0 0 68px;
+  line-height: 40px;
+  color: var(--muted);
+}
+
+.option-choices {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+}
+
+.option-choices label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.option-choices input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* Abbreviations: a closed panel under the search options, in two columns when there is room. */
+.abbreviations summary {
+  padding: 8px 0;
+  color: var(--muted);
+  font: 14px var(--font-ui);
+  cursor: pointer;
+}
+
+.abbreviations dl {
+  columns: 2 16rem;
+  column-gap: 24px;
+  column-rule: 1px solid var(--border);
+  margin: 4px 0 8px;
+  font-size: 15px;
+}
+
+.abbreviations dl > div {
+  display: flex;
+  gap: 8px;
+  padding: 2px 0;
+  break-inside: avoid;
+}
+
+.abbreviations dt {
+  flex: 0 0 5em;
+  font-weight: 600;
+}
+
+.abbreviations dd {
+  margin: 0;
+}
+
+
+
+/* 5. Entries
+   -------------------------------------------------------------------------- */
+
+.entry {
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+
+/* One line: Saraiki spelling, roman spelling, part of speech, and (right-aligned) the page. */
+.entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+
+.saraiki {
+  font-family: var(--font-arabic);
+  font-size: 20px;
+}
+
+/* The headword's own Saraiki is larger than the Saraiki of related entries. */
+.entry > .entry-head .saraiki {
+  font-size: 30px;
+  line-height: 1.7;
+}
+
+.roman {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.pos {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.page-ref {
+  margin-left: auto;
+  color: var(--muted);
+  font: 13px var(--font-ui);
+}
+
+.definition {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.related {
+  margin-top: 8px;
+}
+
+.related > summary {
+  padding: 4px 0;
+  color: var(--muted);
+  font: 14px var(--font-ui);
+  cursor: pointer;
+}
+
+.related-entry {
+  margin-top: 10px;
+  padding-left: 12px;
+  border-left: 2px solid var(--border);
+}
+
+.related-entry .definition {
+  font-size: 16px;
+}
+
+/* Shown instead of the entries when the data file cannot be fetched */
+.load-error {
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+
+.load-error input {
+  max-width: 100%;
+}
+
+
+/* 6. Edit mode
+   -------------------------------------------------------------------------- */
+
+.edit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.edit-bar-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.edit-status {
+  flex: 1 1 12rem;
+  margin: 0;
+  color: var(--muted);
+  font: 14px/1.4 var(--font-ui);
+}
+
+/* Under each entry: page and "related" on one side, the buttons on the other.
+   On a phone the two groups stack. */
+.entry-actions,
+.entry-meta,
+.entry-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.entry-actions {
+  gap: 8px 16px;
+  margin-top: 8px;
+}
+
+.entry-meta,
+.entry-buttons {
+  gap: 6px 12px;
+}
+
+/* Brief flash on the entry that was just saved, added or restored.
+   The box-shadow spreads the colour past the text without moving the layout. */
+.is-changed {
+  animation: flash 1.8s ease-out;
+}
+
+@keyframes flash {
+  from {
+    background: var(--highlight);
+    box-shadow: 0 0 0 8px var(--highlight);
+  }
+  to {
+    background: transparent;
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-changed {
+    animation: none;
+    background: var(--highlight);
+    box-shadow: 0 0 0 8px var(--highlight);
+  }
+}
+
+
+/* 7. Entry fields
+   In edit mode every piece of text becomes a text box that looks like the text it
+   replaces, so you click it and type. Nothing opens; a box saves when you leave it.
+   -------------------------------------------------------------------------- */
+
+.field {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;            /* 16px or more stops iOS from zooming in when a box is focused */
+}
+
+.field:hover {
+  background: var(--surface);
+}
+
+.field:focus {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+
+.field::placeholder {
+  color: var(--muted);
+  font-style: normal;
+  font-weight: 400;
+}
+
+/* Same look as the text in reading mode: big Saraiki, blue roman, grey italic part of speech. */
+.field-saraiki {
+  flex: 1 1 10rem;
+  font: 28px/1.5 var(--font-arabic);
+  text-align: start;
+}
+
+.related-entry .field-saraiki {
+  font-size: 20px;
+}
+
+.field-roman {
+  flex: 1 1 10rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.field-pos {
+  flex: 0 1 9rem;
+  min-width: 8rem;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* Grows with its text (the script sets the height), so the whole definition is always visible. */
+.field-definition {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  overflow: hidden;
+  resize: none;
+  line-height: 1.5;
+}
+
+.related-entry .field-definition {
+  font-size: 16px;
+}
+
+.field-page {
+  width: 4.5rem;
+  text-align: center;
+}
+
+.page-field,
+.related-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font: 14px var(--font-ui);
+}
+
+.related-flag input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+/* An entry without a headword or a definition cannot be downloaded yet. */
+.entry-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font: 14px/1.4 var(--font-ui);
+}
+
+/* A red bar in the margin beside the card (a related entry turns its own left edge red). */
+.entry.is-incomplete {
+  position: relative;
+}
+
+.entry.is-incomplete::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: -10px;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--danger);
+}
+
+.related-entry.is-incomplete {
+  border-left-color: var(--danger);
+}
+
+
+/* 8. Toast
+   -------------------------------------------------------------------------- */
+
+.toast-region {
+  position: fixed;
+  right: 0;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
+  pointer-events: none;   /* clicks pass through the empty part of the region */
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 32rem;
+  padding: 8px 8px 8px 16px;
+  border-radius: 8px;
+  background: var(--fg);
+  color: var(--bg);
+  font: 15px/1.4 var(--font-ui);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+  pointer-events: auto;
+}
+
+.toast button {
+  min-height: 36px;
+  border-color: transparent;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+
+/* 9. Pager
+   -------------------------------------------------------------------------- */
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+  font: 15px var(--font-ui);
+}
+
+.pager input {
+  box-sizing: border-box;
+  width: 64px;
+  padding: 10px 6px;
+  text-align: center;
+}
